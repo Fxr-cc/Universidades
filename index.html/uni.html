@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Explorador de Universidades en Línea</title>
+
+<link rel="stylesheet" href="css/estilos.css">
+
+<style>
+
+/* ===== ANIMACIÓN ===== */
+.hidden{
+  opacity:0;
+  transform:translateY(40px) scale(0.95);
+  transition: all .6s ease;
+}
+.show{
+  opacity:1;
+  transform:translateY(0) scale(1);
+}
+
+/* ===== TARJETAS ===== */
+.card{
+  transition:.3s;
+  background:#fff;
+  padding:15px;
+  border-radius:12px;
+}
+.card:hover{
+  transform: translateY(-10px) scale(1.03);
+  box-shadow:0 15px 30px rgba(0,0,0,.2);
+}
+
+.logo{
+  width:120px;
+  display:block;
+  margin:10px auto;
+}
+
+.campus{
+  width:100%;
+  border-radius:10px;
+  margin-bottom:10px;
+}
+
+iframe{
+  width:100%;
+  height:180px;
+  border:none;
+  border-radius:10px;
+}
+
+body{
+  font-family:Arial, sans-serif;
+  background:#f4f6f9;
+}
+
+.hero{
+  background:#1e3a8a;
+  color:white;
+  text-align:center;
+  padding:30px;
+}
+
+.grid{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+  gap:20px;
+  padding:20px;
+}
+
+</style>
+</head>
+
+<body>
+
+<header class="hero">
+  <h1>Explorador de Universidades en Línea</h1>
+  <p>Descubre programas, ubicación y características de las mejores universidades</p>
+</header>
+
+<main>
+<section class="grid" id="grid"></section>
+</main>
+
+<script>
+
+const universidades = [
+
+["UADY","Pública","Medicina, Derecho, Psicología, Contaduría","UADY",
+"https://upload.wikimedia.org/wikipedia/commons/8/8e/UADY_logo.svg",
+"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTk9mzRCAe3utSahNBlWIGvrpIUVTYShh-ikw&s"],
+
+["UNAM","Pública","Medicina, Derecho, Ingeniería, Arquitectura","UNAM",
+"https://francia.unam.mx/wp-content/uploads/2021/10/Logo-UNAM-Azul-Landscape.png",
+"https://upload.wikimedia.org/wikipedia/commons/7/74/Biblioteca_and_Torre_des_Humanidades_I_from_Las_Islas%2C_Ciudad_Universitaria%2C_Mexico_City.jpg"],
+
+["UAM","Pública","Ingeniería, Ciencias, Diseño, Sociales","UAM",
+"https://www.comunicacionsocial.uam.mx/identidaduam/images/variacion7.jpg",
+"https://campusvirtual.cua.uam.mx/assets/images/tu-unidad-cuajimalpa.jpg"],
+
+["UANL","Pública","Medicina, Derecho, Ingeniería, Negocios","UANL",
+"https://upload.wikimedia.org/wikipedia/commons/thumb/9/90/Logo_de_la_UANL.svg/960px-Logo_de_la_UANL.svg.png",
+"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTdVsPJ6Bk25zpjKr102eR-Q-yevAY7z13YWA&s"],
+
+["UAEMEX","Pública","Derecho, Medicina, Arquitectura, Administración","UAEMEX",
+"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSyJxOCZREYUL6kx0_Enm4n_XIexF8_aJIohw&s",
+"https://files.diarioportal.com/diarioportal/images/2023/03/A7E98DAD-6EA9-466B-86EE-C7C121D0023E.jpeg"],
+
+["UV","Pública","Medicina, Enfermería, Psicología, Derecho","Universidad Veracruzana",
+"https://upload.wikimedia.org/wikipedia/commons/2/2c/Logo-UV.jpg",
+"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQMgq1VeJULNmOsI518GqO3VscXklKhEuRYAQ&s"],
+
+["UACh","Pública","Agronomía, Veterinaria, Ingeniería, Economía","Universidad Autónoma Chapingo",
+"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQmQsfUHcEWXDB-TCGGbFa5NRUR4Ps_LH5Jmw&s",
+"https://www.eldiariodechihuahua.mx/core/dch/assets/images/2025/08/17/middle-20210708022933380-0-1816173-csognnq7s-fNn2YCmuJ.jpg"],
+
+["UASLP","Pública","Medicina, Ingeniería, Derecho, Psicología","UASLP",
+"https://d1yjjnpx0p53s8.cloudfront.net/styles/logo-thumbnail/s3/112013/uaslp_azul_2014.png?itok=OSxjGRaM",
+"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRjRJwiq0pLuoeRq74eB5oSqY4JuxJmdPTswQ&s"],
+
+["UP","Privada","Negocios, Derecho, Ingeniería, Dirección","Universidad Panamericana",
+"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSoGd7mC07PaMJFtvXxleEnxI1L2RktasBR4Q&s",
+"https://www.up.edu.mx/wp-content/uploads/2022/01/01-1.jpg"],
+
+["UDLAP","Privada","Negocios, Ingeniería, Comunicación, Arquitectura","UDLAP",
+"https://amei.mx/wp-content/uploads/2016/04/UDLAP.png",
+"https://blog.udlap.mx//wp-content/uploads/2025/01/5-RAZONES-UDLAP.jpg"],
+
+["UDEM","Privada","Negocios, Ingeniería, Medicina, Psicología","UDEM",
+"https://logoeps.com/wp-content/uploads/2013/06/udem-vector-logo.png",
+"https://www.udem.edu.mx/sites/default/files/inline-images/Rectoria-UDEM_1.jpg"],
+
+["UVM","Privada","Medicina, Derecho, Negocios, Ingeniería","UVM",
+"https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQC_uq4cJgh1ccD2gORkUH0EQcuy9m5ufbbMg&s",
+"https://uvm.mx/storage/app/uploads/public/5ed/3ff/3b9/5ed3ff3b9ce80333843604.jpg"]
+
+];
+
+const grid = document.getElementById("grid");
+
+universidades.forEach(u => {
+
+  grid.innerHTML += `
+  <article class="card hidden">
+
+    <h2>${u[0]}</h2>
+
+    <img src="${u[4]}" class="logo">
+    <img src="${u[5]}" class="campus">
+
+    <p><b>Categoría:</b> ${u[1]}</p>
+    <p><b>Programas:</b> ${u[2]}</p>
+
+    <iframe src="https://www.google.com/maps?q=${u[3]}&output=embed"></iframe>
+
+  </article>
+  `;
+});
+
+const observer = new IntersectionObserver(entries=>{
+  entries.forEach(entry=>{
+    if(entry.isIntersecting){
+      entry.target.classList.add("show");
+    }
+  });
+});
+
+document.querySelectorAll(".hidden").forEach(el=>observer.observe(el));
+
+</script>
+
+</body>
+</html>
